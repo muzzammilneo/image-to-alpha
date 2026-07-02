@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Icon Alpha Forge</title>
+<style>
+  :root{
+    --bg: #0B0E13;
+    --panel: #12161D;
+    --panel-2: #171C24;
+    --line: #232A35;
+    --text: #E7ECF3;
+    --text-dim: #8A93A3;
+    --accent: #3DDC84;   /* android green */
+    --accent-dim: #24824F;
+    --mono: 'SF Mono', 'Roboto Mono', Consolas, monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:960px;margin:0 auto;}
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 8px;
+  }
+  h1{font-size:26px;margin:0 0 8px;font-weight:650;letter-spacing:-.01em;}
+  .sub{color:var(--text-dim);font-size:14px;line-height:1.5;max-width:640px;}
+  .sub code{font-family:var(--mono);background:var(--panel-2);padding:1px 5px;border-radius:4px;color:var(--text);}
+
+  .drop{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    border:1.5px dashed var(--line);
+    border-radius:14px;
+    padding:36px 20px;
+    text-align:center;
+    cursor:pointer;
+    background:var(--panel);
+    transition:border-color .15s, background .15s;
+    margin-bottom:20px;
+  }
+  .drop.drag{border-color:var(--accent); background:#101C16;}
+  .drop p{margin:0;color:var(--text-dim);font-size:13.5px;}
+  .drop strong{color:var(--text);font-weight:600;}
+  input[type=file]{display:none;}
+
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    align-items:center;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-bottom:24px;
+  }
+  .ctrl{display:flex;flex-direction:column;gap:6px;min-width:170px;}
+  .ctrl label{font-size:11px;color:var(--text-dim);font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase;}
+  .row-inline{display:flex;align-items:center;gap:8px;}
+  input[type=range]{accent-color:var(--accent);width:100%;}
+  .val{font-family:var(--mono);font-size:12px;color:var(--accent);min-width:30px;text-align:right;}
+
+  .toggle{
+    display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  }
+  .toggle button{
+    flex:1;background:transparent;border:0;color:var(--text-dim);padding:7px 10px;font-size:12.5px;cursor:pointer;font-family:inherit;
+  }
+  .toggle button.active{background:var(--accent);color:#08130D;font-weight:600;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:14px;
+    margin-bottom:24px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+  }
+  .card h3{
+    font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);
+    margin:0 0 10px;font-family:var(--mono);font-weight:600;
+  }
+  .swatch{
+    border-radius:8px;
+    height:150px;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+    background:
+      linear-gradient(45deg,#222 25%,transparent 25%) -8px 0/16px 16px,
+      linear-gradient(-45deg,#222 25%,transparent 25%) -8px 0/16px 16px,
+      linear-gradient(45deg,transparent 75%,#222 75%) -8px 0/16px 16px,
+      linear-gradient(-45deg,transparent 75%,#222 75%) -8px 0/16px 16px,
+      #2f2f2f;
+  }
+  .swatch.dark{background:#15181c;}
+  .swatch.light{background:#eef0f3;}
+  .swatch canvas, .swatch img{max-width:100%;max-height:100%;image-rendering:pixelated;}
+
+  .statusbar{
+    background:#000;height:150px;border-radius:8px;
+    display:flex;align-items:center;padding:0 16px;gap:10px;
+  }
+  .statusbar canvas{width:24px;height:24px;image-rendering:pixelated;}
+  .statusbar .fake-time{color:#fff;font-size:12px;font-family:var(--mono);opacity:.8;}
+
+  .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+  button.primary{
+    background:var(--accent);
+    color:#08130D;
+    border:0;
+    padding:12px 22px;
+    border-radius:9px;
+    font-size:14px;
+    font-weight:650;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  button.primary:disabled{opacity:.35;cursor:not-allowed;}
+  button.primary:hover:not(:disabled){background:#57e69c;}
+  .hint{font-size:12.5px;color:var(--text-dim);}
+
+  footer{margin-top:36px;font-size:12px;color:var(--text-dim);line-height:1.6;border-top:1px solid var(--line);padding-top:16px;}
+  footer b{color:var(--text);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">// notification icon prep</p>
+    <h1>Icon Alpha Forge</h1>
+    <p class="sub">Drop a JPG or PNG. Brightness becomes the alpha channel — <code>#000000 → 0</code>, <code>#FFFFFF → 255</code> — and every pixel is recolored solid white, which is exactly what Android wants for a status-bar notification icon.</p>
+  </header>
+
+  <label class="drop" id="drop" for="fileInput">
+    <p><strong>Click to choose an image</strong> or drag one here — JPG / PNG</p>
+  </label>
+  <input type="file" id="fileInput" accept="image/png, image/jpeg">
+
+  <div class="controls" id="controls" style="display:none;">
+    <div class="ctrl">
+      <label>Mapping direction</label>
+      <div class="toggle" id="dirToggle">
+        <button class="active" data-mode="normal">White = opaque</button>
+        <button data-mode="invert">Black = opaque</button>
+      </div>
+    </div>
+    <div class="ctrl">
+      <label>Threshold cutoff</label>
+      <div class="row-inline">
+        <input type="range" id="threshold" min="0" max="1" step="0.01" value="0">
+        <span class="val" id="thresholdVal">0</span>
+      </div>
+    </div>
+    <div class="ctrl">
+      <label>Alpha curve (gamma)</label>
+      <div class="row-inline">
+        <input type="range" id="gamma" min="0.3" max="3" step="0.05" value="1">
+        <span class="val" id="gammaVal">1.0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" id="previews" style="display:none;">
+    <div class="card">
+      <h3>Source</h3>
+      <div class="swatch"><img id="srcImg"></div>
+    </div>
+    <div class="card">
+      <h3>Alpha result (checkerboard)</h3>
+      <div class="swatch"><canvas id="outCanvas"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>On light surface</h3>
+      <div class="swatch light"><canvas id="outCanvasLight"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Status bar preview</h3>
+      <div class="statusbar">
+        <canvas id="outCanvasStatus"></canvas>
+        <span class="fake-time">9:41</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="downloadBtn" disabled>Download PNG</button>
+    <span class="hint" id="dimsHint"></span>
+  </div>
+
+  <footer>
+    <b>Why this matters:</b> Android's notification icon must be a single-color silhouette drawn in pure white with per-pixel transparency — any RGB color in the icon gets ignored or drawn as a plain gray block by the OS. Feed it a normal colour icon and it looks flattened or wrong; feed it this output and it renders crisply in the status bar. Recommended sizes: 24×24dp (mdpi baseline), export at 1x/1.5x/2x/3x/4x (24/36/48/72/96px) for <code>res/drawable-*dpi/</code>.
+  </footer>
+</div>
+
+<script>
+const dropEl = document.getElementById('drop');
+const fileInput = document.getElementById('fileInput');
+const controls = document.getElementById('controls');
+const previews = document.getElementById('previews');
+const srcImg = document.getElementById('srcImg');
+const outCanvas = document.getElementById('outCanvas');
+const outCanvasLight = document.getElementById('outCanvasLight');
+const outCanvasStatus = document.getElementById('outCanvasStatus');
+const downloadBtn = document.getElementById('downloadBtn');
+const dimsHint = document.getElementById('dimsHint');
+const thresholdInput = document.getElementById('threshold');
+const thresholdVal = document.getElementById('thresholdVal');
+const gammaInput = document.getElementById('gamma');
+const gammaVal = document.getElementById('gammaVal');
+const dirToggle = document.getElementById('dirToggle');
+
+let mode = 'normal';
+let currentImage = null;
+let resultCanvas = document.createElement('canvas'); // full-res result kept for download
+
+function handleFile(file){
+  if(!file || !/^image\/(png|jpeg|jpg)/.test(file.type)) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      currentImage = img;
+      srcImg.src = e.target.result;
+      controls.style.display = 'flex';
+      previews.style.display = 'grid';
+      downloadBtn.disabled = false;
+      dimsHint.textContent = `${img.width} × ${img.height}px source`;
+      render();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+dropEl.addEventListener('dragover', e => { e.preventDefault(); dropEl.classList.add('drag'); });
+dropEl.addEventListener('dragleave', () => dropEl.classList.remove('drag'));
+dropEl.addEventListener('drop', e => {
+  e.preventDefault();
+  dropEl.classList.remove('drag');
+  handleFile(e.dataTransfer.files[0]);
+});
+
+dirToggle.querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    dirToggle.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+    render();
+  });
+});
+thresholdInput.addEventListener('input', () => { thresholdVal.textContent = parseFloat(thresholdInput.value).toFixed(2); render(); });
+gammaInput.addEventListener('input', () => { gammaVal.textContent = parseFloat(gammaInput.value).toFixed(2); render(); });
+
+function computeAlphaCanvas(){
+  const w = currentImage.width, h = currentImage.height;
+  const src = document.createElement('canvas');
+  src.width = w; src.height = h;
+  const sctx = src.getContext('2d');
+  sctx.drawImage(currentImage, 0, 0, w, h);
+  const data = sctx.getImageData(0, 0, w, h);
+  const px = data.data;
+
+  const threshold = parseFloat(thresholdInput.value);
+  const gamma = parseFloat(gammaInput.value);
+
+  for(let i = 0; i < px.length; i += 4){
+    const r = px[i], g = px[i+1], b = px[i+2];
+    // perceptual luminance
+    let lum = (0.2126*r + 0.7152*g + 0.0722*b) / 255;
+    if(mode === 'invert') lum = 1 - lum;
+    if(lum < threshold) lum = 0;
+    lum = Math.pow(lum, gamma);
+    const alpha = Math.round(Math.max(0, Math.min(1, lum)) * 255);
+
+    px[i]   = 255;
+    px[i+1] = 255;
+    px[i+2] = 255;
+    px[i+3] = alpha;
+  }
+  sctx.putImageData(data, 0, 0);
+  return src;
+}
+
+function render(){
+  if(!currentImage) return;
+  const result = computeAlphaCanvas();
+  resultCanvas = result;
+
+  [outCanvas, outCanvasLight, outCanvasStatus].forEach(c => {
+    c.width = result.width;
+    c.height = result.height;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.drawImage(result, 0, 0);
+  });
+}
+
+downloadBtn.addEventListener('click', () => {
+  resultCanvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'notification-icon-alpha.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+});
+</script>
+</body>
+</html>
